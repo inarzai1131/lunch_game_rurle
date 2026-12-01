@@ -1,0 +1,2706 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>점심 한판 — 룰렛 · 사다리 타기 · 제비뽑기</title>
+  <meta name="description" content="동료들과 점심 메뉴나 메뉴 고를 사람을 정할 때 쓰는 룰렛, 사다리 타기, 제비뽑기 웹 게임 모음" />
+  <meta property="og:title" content="점심 한판 — 룰렛 · 사다리 타기 · 제비뽑기" />
+  <meta property="og:description" content="동료들과 점심 메뉴나 메뉴 고를 사람을 정할 때 쓰는 룰렛, 사다리 타기, 제비뽑기 웹 게임 모음" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg-canvas: #f7f6f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede7;
+      --bg-inset: #f4f2ec;
+      --border-hairline: #e2dfd7;
+      --border-strong: #cbc6bb;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: #fff2eb;
+      --accent-border: #fdba74;
+      --teal: #0f766e;
+      --teal-soft: #ecfdf5;
+      --teal-border: #99f6e4;
+      --cobalt: #1d4ed8;
+      --cobalt-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.05), 0 6px 18px rgba(24, 24, 27, 0.04);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 24px 28px 64px;
+      }
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      min-height: 44px;
+      padding: 4px 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 10px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Shared Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fadeSlideIn 200ms var(--ease-out);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hub View */
+    .hub-intro {
+      max-width: 640px;
+      margin-bottom: 28px;
+    }
+
+    .hub-kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .hub-title {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 5vw, 38px);
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .hub-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .game-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+    }
+
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 8px 24px rgba(24, 24, 27, 0.08);
+    }
+
+    .game-card-art {
+      width: 100%;
+      height: 132px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .game-card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .game-card-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .game-card-desc {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .game-card-cta {
+      width: 100%;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--text-primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .game-card:hover .game-card-cta {
+      background: var(--accent);
+    }
+
+    /* Game View Header */
+    .game-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .game-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .game-heading {
+      margin: 0;
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .game-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* How-to Banner */
+    .howto-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .howto-bar strong {
+      color: var(--text-primary);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* Two-column Workspace on Desktop */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .workspace-grid.split {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 24px;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 600px) {
+      .panel {
+        padding: 24px;
+      }
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-count {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Preset Segmented Bar */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Input Controls */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 15px;
+      transition: border-color 150ms var(--ease-out);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-index {
+      width: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .item-color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-remove {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-remove:hover:not(:disabled) {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-remove:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .hint-text {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .error-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Result Box */
+    .result-box {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      text-align: center;
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    .result-box.has-result {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .result-box.has-result .result-label {
+      color: var(--accent-hover);
+    }
+
+    .result-value {
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .result-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Bottom Action Footer inside Game */
+    .game-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .game-footer-bar .btn {
+      flex: 1 1 130px;
+    }
+
+    /* ==================== 1. ROULETTE ==================== */
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 600px) {
+      .wheel-wrapper {
+        max-width: 390px;
+      }
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+      pointer-events: none;
+    }
+
+    #roulette-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+
+    .wheel-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .spin-cta {
+      width: 100%;
+      min-height: 50px;
+      font-size: 16px;
+    }
+
+    /* ==================== 2. LADDER ==================== */
+    .ladder-setup-cols {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .ladder-setup-cols {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+    }
+
+    .ladder-col-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .ladder-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .ladder-col-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .ladder-sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .ladder-status-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .ladder-status-text.ok {
+      color: var(--teal);
+    }
+
+    .ladder-status-text.mismatch {
+      color: var(--danger);
+    }
+
+    .ladder-board-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+
+    .ladder-board {
+      min-width: 100%;
+    }
+
+    .ladder-grid-row {
+      display: grid;
+      gap: 4px;
+      align-items: stretch;
+    }
+
+    .ladder-start-btn {
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      transition: transform 120ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      min-width: 0;
+    }
+
+    .ladder-start-btn span.name {
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+
+    .ladder-start-btn span.sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .ladder-start-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .ladder-start-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .ladder-start-btn.active span.sub {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .ladder-start-btn.done:not(.active) {
+      background: var(--bg-inset);
+      border-color: var(--border-strong);
+    }
+
+    #ladder-canvas {
+      display: block;
+      width: 100%;
+      height: 270px;
+      margin: 4px 0;
+    }
+
+    @media (min-width: 640px) {
+      #ladder-canvas {
+        height: 310px;
+      }
+    }
+
+    .ladder-end-cell {
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-width: 0;
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+
+    .ladder-end-cell span.res {
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+
+    .ladder-end-cell span.who {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teal);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ladder-end-cell.highlighted {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .ladder-end-cell.highlighted span.who {
+      color: var(--accent-hover);
+    }
+
+    .ladder-summary-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .ladder-summary-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .ladder-summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+    }
+
+    .ladder-summary-item.current {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      font-weight: 700;
+    }
+
+    /* ==================== 3. CARD DRAW ==================== */
+    .draw-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    @media (min-width: 560px) {
+      .draw-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 820px) {
+      .draw-cards-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .flip-card {
+      perspective: 900px;
+      min-height: 126px;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 0;
+      display: block;
+    }
+
+    .flip-card:disabled {
+      cursor: not-allowed;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 126px;
+      transform-style: preserve-3d;
+      transition: transform 420ms var(--ease-out);
+    }
+
+    .flip-card.revealed .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .flip-card-back {
+      background: #1e293b;
+      color: #ffffff;
+      border: 2px solid #334155;
+      box-shadow: var(--shadow-card);
+      transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .flip-card:not(:disabled):hover .flip-card-back {
+      border-color: var(--accent);
+      background: #273549;
+    }
+
+    .flip-card-pattern {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fdba74;
+    }
+
+    .flip-card-back-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .flip-card-front {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      transform: rotateY(180deg);
+    }
+
+    .flip-card.latest .flip-card-front {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .flip-card.revealed .flip-card-front {
+      opacity: 0.94;
+    }
+
+    .flip-card-num {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .flip-card-result {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+
+    .flip-card-picked-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .flip-card.latest .flip-card-picked-note {
+      color: var(--accent-hover);
+    }
+
+    .draw-history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+
+    .draw-history-item {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+
+    /* Hidden utility */
+    .hidden {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view.active,
+      .flip-card-inner,
+      .btn,
+      .game-card {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button type="button" class="brand" id="brand-home-btn" aria-label="게임 목록 첫 화면으로 이동">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v9l6.5 3.8"></path>
+          </svg>
+        </span>
+        <span class="brand-title">점심 한판</span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-icon" id="sound-toggle-btn" aria-label="효과음 켜고 끄기" title="효과음 켜고 끄기">
+          <svg id="sound-icon-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm hidden" id="topbar-back-btn">
+          게임 목록
+        </button>
+      </div>
+    </header>
+
+    <!-- 0. Game Hub View -->
+    <main id="hub-view" class="view active">
+      <section class="hub-intro">
+        <div class="hub-kicker">동료와 함께하는 점심·당번 결정전</div>
+        <h1 class="hub-title">오늘 점심과 메뉴 고를 사람, 가볍게 정해요</h1>
+        <p class="hub-desc">고민되는 점심 메뉴나 오늘의 메뉴 선정 담당자를 정할 때 바로 꺼내 쓰는 3가지 미니 게임입니다. 원하는 게임을 골라 시작하세요.</p>
+      </section>
+
+      <section class="game-grid" aria-label="게임 선택 목록">
+        <!-- Card 1: Roulette -->
+        <button type="button" class="game-card" data-open-game="roulette">
+          <div>
+            <div class="game-card-art" aria-hidden="true">
+              <svg width="112" height="112" viewBox="0 0 120 120">
+                <circle cx="60" cy="64" r="46" fill="#ffffff" stroke="#e2dfd7" stroke-width="2"/>
+                <path d="M60 64 L60 18 A46 46 0 0 1 100 41 Z" fill="#ea580c"/>
+                <path d="M60 64 L100 41 A46 46 0 0 1 100 87 Z" fill="#f59e0b"/>
+                <path d="M60 64 L100 87 A46 46 0 0 1 60 110 Z" fill="#0f766e"/>
+                <path d="M60 64 L60 110 A46 46 0 0 1 20 87 Z" fill="#2563eb"/>
+                <path d="M60 64 L20 87 A46 46 0 0 1 20 41 Z" fill="#7c3aed"/>
+                <path d="M60 64 L20 41 A46 46 0 0 1 60 18 Z" fill="#e11d48"/>
+                <circle cx="60" cy="64" r="10" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+                <polygon points="60,22 53,8 67,8" fill="#18181b"/>
+              </svg>
+            </div>
+            <div class="game-card-meta">무작위 추첨 · 2개 이상 후보</div>
+            <h2 class="game-card-title">룰렛 돌리기</h2>
+            <p class="game-card-desc">직접 적은 메뉴나 별명 후보를 원판에 채우고 한 번에 무작위로 뽑습니다.</p>
+          </div>
+          <span class="game-card-cta">룰렛 시작하기</span>
+        </button>
+
+        <!-- Card 2: Ladder -->
+        <button type="button" class="game-card" data-open-game="ladder">
+          <div>
+            <div class="game-card-art" aria-hidden="true">
+              <svg width="144" height="106" viewBox="0 0 160 116">
+                <rect x="16" y="8" width="32" height="18" rx="5" fill="#18181b"/>
+                <rect x="64" y="8" width="32" height="18" rx="5" fill="#ea580c"/>
+                <rect x="112" y="8" width="32" height="18" rx="5" fill="#18181b"/>
+                <line x1="32" y1="26" x2="32" y2="90" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                <line x1="80" y1="26" x2="80" y2="90" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                <line x1="128" y1="26" x2="128" y2="90" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                <line x1="32" y1="44" x2="80" y2="44" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                <line x1="80" y1="62" x2="128" y2="62" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                <line x1="32" y1="76" x2="80" y2="76" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                <path d="M80 26 L80 44 L32 44 L32 76 L80 76 L80 90" fill="none" stroke="#ea580c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="16" y="90" width="32" height="18" rx="5" fill="#e2dfd7"/>
+                <rect x="64" y="90" width="32" height="18" rx="5" fill="#fff2eb" stroke="#ea580c" stroke-width="1.5"/>
+                <rect x="112" y="90" width="32" height="18" rx="5" fill="#e2dfd7"/>
+              </svg>
+            </div>
+            <div class="game-card-meta">1:1 경로 매칭 · 참가자 = 결과 수</div>
+            <h2 class="game-card-title">사다리 타기</h2>
+            <p class="game-card-desc">참가자 별명과 같은 수의 결과를 입력하고, 시작점을 눌러 경로를 따라갑니다.</p>
+          </div>
+          <span class="game-card-cta">사다리 시작하기</span>
+        </button>
+
+        <!-- Card 3: Card Draw -->
+        <button type="button" class="game-card" data-open-game="draw">
+          <div>
+            <div class="game-card-art" aria-hidden="true">
+              <svg width="144" height="106" viewBox="0 0 160 116">
+                <g transform="translate(18, 22) rotate(-7)">
+                  <rect x="0" y="0" width="48" height="70" rx="8" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+                  <text x="24" y="42" text-anchor="middle" fill="#fdba74" font-size="20" font-weight="800">?</text>
+                </g>
+                <g transform="translate(58, 16)">
+                  <rect x="0" y="0" width="50" height="74" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2.5"/>
+                  <text x="25" y="44" text-anchor="middle" fill="#ea580c" font-size="14" font-weight="800">당첨</text>
+                </g>
+                <g transform="translate(98, 24) rotate(7)">
+                  <rect x="0" y="0" width="48" height="70" rx="8" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+                  <text x="24" y="42" text-anchor="middle" fill="#fdba74" font-size="20" font-weight="800">?</text>
+                </g>
+              </svg>
+            </div>
+            <div class="game-card-meta">뒤집힌 카드 · 한 번 뽑으면 잠금</div>
+            <h2 class="game-card-title">제비뽑기</h2>
+            <p class="game-card-desc">입력한 결과를 섞어 카드로 뒤집어 두고, 한 사람씩 카드를 눌러 공개합니다.</p>
+          </div>
+          <span class="game-card-cta">제비뽑기 시작하기</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- 1. Roulette View -->
+    <section id="roulette-view" class="view" aria-labelledby="roulette-heading">
+      <div class="game-header">
+        <div class="game-header-left">
+          <h1 id="roulette-heading" class="game-heading">룰렛 돌리기</h1>
+        </div>
+        <div class="game-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="roulette-reset-top">다시 하기</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-back-hub>게임 목록</button>
+        </div>
+      </div>
+
+      <div class="howto-bar">
+        <strong>조작법</strong>아래에서 메뉴나 별명 후보를 2개 이상 입력한 뒤, <strong>룰렛 돌리기</strong> 버튼을 누르면 화살표가 멈춘 칸이 결과로 선택됩니다.
+      </div>
+
+      <div class="workspace-grid split">
+        <!-- Left: Wheel & Result -->
+        <div class="panel">
+          <div class="wheel-stage">
+            <div class="wheel-wrapper">
+              <svg class="wheel-pointer" width="32" height="30" viewBox="0 0 32 30" aria-hidden="true">
+                <polygon points="16,28 3,4 29,4" fill="#18181b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+              </svg>
+              <canvas id="roulette-canvas" width="390" height="390" aria-label="룰렛 원판"></canvas>
+            </div>
+
+            <div class="wheel-controls">
+              <button type="button" class="btn btn-primary spin-cta" id="roulette-spin-btn">
+                룰렛 돌리기
+              </button>
+
+              <div class="result-box" id="roulette-result-box" aria-live="polite">
+                <div class="result-label">추첨 결과</div>
+                <div class="result-value" id="roulette-result-text">버튼을 눌러 돌려주세요</div>
+                <div class="result-sub" id="roulette-result-sub">현재 후보가 원판에 반영되어 있습니다.</div>
+              </div>
+
+              <div class="game-footer-bar">
+                <button type="button" class="btn btn-secondary" id="roulette-retry-btn">다시 하기</button>
+                <button type="button" class="btn btn-ghost" data-back-hub>게임 목록으로</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Candidate Input -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>후보 목록</span>
+            <span class="panel-count tabular-nums" id="roulette-count">0개</span>
+          </h2>
+
+          <div class="preset-row" aria-label="빠른 예시 불러오기">
+            <button type="button" class="preset-btn" data-roulette-preset="lunch">점심 메뉴</button>
+            <button type="button" class="preset-btn" data-roulette-preset="picker">메뉴 고를 사람</button>
+            <button type="button" class="preset-btn" data-roulette-preset="cafe">카페 음료</button>
+          </div>
+
+          <form class="input-row" id="roulette-add-form">
+            <input
+              type="text"
+              class="text-input"
+              id="roulette-input"
+              placeholder="메뉴나 별명 입력 (쉼표로 여러 개 가능)"
+              maxlength="40"
+              aria-label="새 후보 입력"
+            />
+            <button type="submit" class="btn btn-secondary">추가</button>
+          </form>
+
+          <div class="item-list" id="roulette-list"></div>
+          <p class="hint-text">최소 2개, 최대 16개까지 후보를 넣을 수 있습니다. 각 칸을 눌러 바로 수정할 수도 있어요.</p>
+          <div class="error-banner hidden" id="roulette-error"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Ladder View -->
+    <section id="ladder-view" class="view" aria-labelledby="ladder-heading">
+      <div class="game-header">
+        <div class="game-header-left">
+          <h1 id="ladder-heading" class="game-heading">사다리 타기</h1>
+        </div>
+        <div class="game-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="ladder-reset-top">다시 하기</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-back-hub>게임 목록</button>
+        </div>
+      </div>
+
+      <div class="howto-bar">
+        <strong>조작법</strong>참가자 별명과 같은 수의 결과를 입력해 <strong>사다리 만들기</strong>를 누르세요. 위쪽 별명을 누르면 가로선을 따라 내려가는 경로와 도착 결과가 표시됩니다.
+      </div>
+
+      <!-- Setup Panel -->
+      <div class="panel" id="ladder-setup-panel">
+        <h2 class="panel-title">
+          <span>참가자와 결과 입력</span>
+          <span class="panel-count tabular-nums" id="ladder-pair-count">4명 · 4개</span>
+        </h2>
+
+        <div class="preset-row" aria-label="사다리 빠른 예시">
+          <button type="button" class="preset-btn" data-ladder-preset="picker">메뉴 고를 사람 정하기</button>
+          <button type="button" class="preset-btn" data-ladder-preset="lunch">점심 메뉴 매칭</button>
+          <button type="button" class="preset-btn" data-ladder-preset="coffee">커피 내기</button>
+        </div>
+
+        <div class="ladder-setup-cols">
+          <!-- Participants Column -->
+          <div class="ladder-col-box">
+            <div class="ladder-col-head">
+              <h3>참가자 별명 (<span class="tabular-nums" id="ladder-p-count">4</span>)</h3>
+              <button type="button" class="btn btn-secondary btn-sm" id="ladder-add-p">+ 별명 추가</button>
+            </div>
+            <div class="item-list" id="ladder-p-list"></div>
+          </div>
+
+          <!-- Outcomes Column -->
+          <div class="ladder-col-box">
+            <div class="ladder-col-head">
+              <h3>도착 결과 (<span class="tabular-nums" id="ladder-o-count">4</span>)</h3>
+              <button type="button" class="btn btn-secondary btn-sm" id="ladder-add-o">+ 결과 추가</button>
+            </div>
+            <div class="item-list" id="ladder-o-list"></div>
+          </div>
+        </div>
+
+        <div class="ladder-sync-bar">
+          <div class="ladder-status-text tabular-nums" id="ladder-sync-status">참가자와 결과 수가 같습니다.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="ladder-match-count-btn">수 맞추기</button>
+            <button type="button" class="btn btn-primary" id="ladder-start-btn">사다리 만들기</button>
+          </div>
+        </div>
+        <div class="error-banner hidden" id="ladder-error"></div>
+      </div>
+
+      <!-- Play Panel -->
+      <div class="panel hidden" id="ladder-play-panel">
+        <h2 class="panel-title">
+          <span>사다리 게임판</span>
+          <span class="panel-count">위쪽 별명을 눌러 경로를 확인하세요</span>
+        </h2>
+
+        <div class="ladder-board-scroll">
+          <div class="ladder-board" id="ladder-board">
+            <div class="ladder-grid-row" id="ladder-starts-row"></div>
+            <canvas id="ladder-canvas" aria-label="사다리 경로"></canvas>
+            <div class="ladder-grid-row" id="ladder-ends-row"></div>
+          </div>
+        </div>
+
+        <div class="result-box" id="ladder-result-box" style="margin-top: 16px;" aria-live="polite">
+          <div class="result-label">선택한 경로 결과</div>
+          <div class="result-value" id="ladder-result-text">참가자 별명을 눌러주세요</div>
+          <div class="result-sub" id="ladder-result-sub">가로선을 따라 내려간 도착 결과를 보여줍니다.</div>
+        </div>
+
+        <div class="ladder-summary-list hidden" id="ladder-summary-list" aria-label="확인된 매칭 결과"></div>
+
+        <div class="game-footer-bar">
+          <button type="button" class="btn btn-secondary" id="ladder-show-all-btn">전체 결과 보기</button>
+          <button type="button" class="btn btn-secondary" id="ladder-retry-btn">다시 하기</button>
+          <button type="button" class="btn btn-ghost" id="ladder-edit-btn">별명·결과 수정</button>
+          <button type="button" class="btn btn-ghost" data-back-hub>게임 목록으로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Card Draw View -->
+    <section id="draw-view" class="view" aria-labelledby="draw-heading">
+      <div class="game-header">
+        <div class="game-header-left">
+          <h1 id="draw-heading" class="game-heading">제비뽑기</h1>
+        </div>
+        <div class="game-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="draw-reset-top">다시 하기</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-back-hub>게임 목록</button>
+        </div>
+      </div>
+
+      <div class="howto-bar">
+        <strong>조작법</strong>결과 목록을 입력해 <strong>카드 섞어 펼치기</strong>를 누른 뒤, 뒤집힌 카드를 하나씩 눌러 공개하세요. 이미 뽑은 카드는 다시 선택할 수 없습니다.
+      </div>
+
+      <div class="workspace-grid split">
+        <!-- Left: Shuffled Cards & Result -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>뒤집힌 카드</span>
+            <span class="panel-count tabular-nums" id="draw-remaining-text">남은 카드 0 / 0장</span>
+          </h2>
+
+          <div class="result-box" id="draw-result-box" aria-live="polite">
+            <div class="result-label">방금 뽑은 결과</div>
+            <div class="result-value" id="draw-result-text">카드를 한 장 눌러 공개하세요</div>
+            <div class="result-sub" id="draw-result-sub">이미 공개된 카드는 다시 고를 수 없습니다.</div>
+          </div>
+
+          <div class="draw-cards-grid" id="draw-cards-grid"></div>
+
+          <div class="draw-history hidden" id="draw-history" aria-label="공개된 결과 순서"></div>
+
+          <div class="game-footer-bar">
+            <button type="button" class="btn btn-primary" id="draw-retry-btn">다시 하기 (다시 섞기)</button>
+            <button type="button" class="btn btn-ghost" data-back-hub>게임 목록으로</button>
+          </div>
+        </div>
+
+        <!-- Right: Outcomes Editor -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>제비 결과 입력</span>
+            <span class="panel-count tabular-nums" id="draw-count">0장</span>
+          </h2>
+
+          <div class="preset-row" aria-label="제비뽑기 빠른 예시">
+            <button type="button" class="preset-btn" data-draw-preset="picker">당첨 1 + 통과 3</button>
+            <button type="button" class="preset-btn" data-draw-preset="coffee">커피 쏘기 1 + 면제 4</button>
+            <button type="button" class="preset-btn" data-draw-preset="lunch">점심 메뉴 4개</button>
+          </div>
+
+          <form class="input-row" id="draw-add-form">
+            <input
+              type="text"
+              class="text-input"
+              id="draw-input"
+              placeholder="결과 입력 (예: 당첨, 통과, 김치찌개)"
+              maxlength="40"
+              aria-label="새 제비 결과 입력"
+            />
+            <button type="submit" class="btn btn-secondary">추가</button>
+          </form>
+
+          <div class="item-list" id="draw-list"></div>
+          <p class="hint-text">결과를 추가하거나 수정한 뒤 아래 버튼을 누르면 카드가 새로 섞입니다.</p>
+          <div class="error-banner hidden" id="draw-error"></div>
+
+          <div style="margin-top: 14px;">
+            <button type="button" class="btn btn-secondary" style="width:100%;" id="draw-apply-shuffle-btn">
+              입력한 결과로 카드 섞어 펼치기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Audio Synthesizer (Web Audio API, no external files) ----------
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, gainVal) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal || 0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {
+          // Ignore audio errors when blocked
+        }
+      }
+
+      function playTick() {
+        playTone(680, 0.035, 'triangle', 0.04);
+      }
+
+      function playWinChime() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        playTone(523.25, 0.12, 'sine', 0.06);
+        setTimeout(function () { playTone(659.25, 0.12, 'sine', 0.06); }, 90);
+        setTimeout(function () { playTone(783.99, 0.22, 'sine', 0.07); }, 180);
+      }
+
+      function playCardFlip() {
+        playTone(440, 0.06, 'triangle', 0.05);
+        setTimeout(function () { playTone(587.33, 0.09, 'sine', 0.05); }, 55);
+      }
+
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundIconOff = document.getElementById('sound-icon-off');
+
+      soundToggleBtn.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        soundIconOn.classList.toggle('hidden', !soundEnabled);
+        soundIconOff.classList.toggle('hidden', soundEnabled);
+        soundToggleBtn.setAttribute('aria-pressed', String(!soundEnabled));
+        if (soundEnabled) playTone(587.33, 0.08, 'sine', 0.05);
+      });
+
+      // ---------- View Navigation ----------
+      const views = {
+        hub: document.getElementById('hub-view'),
+        roulette: document.getElementById('roulette-view'),
+        ladder: document.getElementById('ladder-view'),
+        draw: document.getElementById('draw-view')
+      };
+      const topbarBackBtn = document.getElementById('topbar-back-btn');
+      const brandHomeBtn = document.getElementById('brand-home-btn');
+
+      function openView(name) {
+        Object.keys(views).forEach(function (key) {
+          views[key].classList.toggle('active', key === name);
+        });
+        topbarBackBtn.classList.toggle('hidden', name === 'hub');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        if (name === 'roulette') {
+          requestAnimationFrame(drawRouletteWheel);
+        } else if (name === 'ladder' && !ladderState.inSetup) {
+          requestAnimationFrame(renderLadderCanvas);
+        }
+      }
+
+      document.querySelectorAll('[data-open-game]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openView(btn.getAttribute('data-open-game'));
+        });
+      });
+
+      document.querySelectorAll('[data-back-hub]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openView('hub');
+        });
+      });
+
+      topbarBackBtn.addEventListener('click', function () { openView('hub'); });
+      brandHomeBtn.addEventListener('click', function () { openView('hub'); });
+
+      // ---------- Color Palette (Distinct, accessible slices & ladder lines) ----------
+      const SLICE_COLORS = [
+        '#ea580c', '#0f766e', '#2563eb', '#d97706',
+        '#7c3aed', '#db2777', '#059669', '#4f46e5',
+        '#dc2626', '#0284c7', '#65a30d', '#9333ea',
+        '#e11d48', '#0d9488', '#ca8a04', '#3b82f6'
+      ];
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      // =========================================================================
+      // GAME 1: ROULETTE
+      // =========================================================================
+      const ROULETTE_PRESETS = {
+        lunch: ['김치찌개', '돈까스', '초밥', '칼국수', '제육볶음', '쌀국수'],
+        picker: ['김대리', '이과장', '박사원', '최팀장', '정매니저'],
+        cafe: ['아메리카노', '카페라떼', '바닐라라떼', '말차라떼', '자몽에이드', '디카페인']
+      };
+
+      const rouletteState = {
+        items: ROULETTE_PRESETS.lunch.slice(),
+        angle: 0, // radians
+        spinning: false,
+        animId: null,
+        selectedItem: null
+      };
+
+      const rCanvas = document.getElementById('roulette-canvas');
+      const rCtx = rCanvas.getContext('2d');
+      const rListEl = document.getElementById('roulette-list');
+      const rCountEl = document.getElementById('roulette-count');
+      const rInputEl = document.getElementById('roulette-input');
+      const rAddForm = document.getElementById('roulette-add-form');
+      const rSpinBtn = document.getElementById('roulette-spin-btn');
+      const rRetryBtn = document.getElementById('roulette-retry-btn');
+      const rResetTopBtn = document.getElementById('roulette-reset-top');
+      const rResultBox = document.getElementById('roulette-result-box');
+      const rResultText = document.getElementById('roulette-result-text');
+      const rResultSub = document.getElementById('roulette-result-sub');
+      const rErrorEl = document.getElementById('roulette-error');
+
+      function showRouletteError(msg) {
+        if (!msg) {
+          rErrorEl.classList.add('hidden');
+          rErrorEl.textContent = '';
+        } else {
+          rErrorEl.classList.remove('hidden');
+          rErrorEl.textContent = msg;
+        }
+      }
+
+      function renderRouletteList() {
+        rCountEl.textContent = rouletteState.items.length + '개';
+        rListEl.innerHTML = '';
+        rouletteState.items.forEach(function (item, idx) {
+          const row = document.createElement('div');
+          row.className = 'item-row';
+
+          const dot = document.createElement('span');
+          dot.className = 'item-color-dot';
+          dot.style.backgroundColor = SLICE_COLORS[idx % SLICE_COLORS.length];
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'text-input';
+          input.value = item;
+          input.maxLength = 40;
+          input.disabled = rouletteState.spinning;
+          input.setAttribute('aria-label', (idx + 1) + '번 후보');
+          input.addEventListener('input', function () {
+            rouletteState.items[idx] = input.value;
+            drawRouletteWheel();
+          });
+          input.addEventListener('blur', function () {
+            const trimmed = input.value.trim();
+            if (!trimmed) {
+              input.value = '후보 ' + (idx + 1);
+              rouletteState.items[idx] = input.value;
+              drawRouletteWheel();
+            } else {
+              rouletteState.items[idx] = trimmed;
+            }
+          });
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'btn-remove';
+          removeBtn.textContent = '×';
+          removeBtn.disabled = rouletteState.spinning || rouletteState.items.length <= 2;
+          removeBtn.setAttribute('aria-label', item + ' 삭제');
+          removeBtn.addEventListener('click', function () {
+            if (rouletteState.items.length <= 2) return;
+            rouletteState.items.splice(idx, 1);
+            showRouletteError('');
+            renderRouletteList();
+            drawRouletteWheel();
+          });
+
+          row.appendChild(dot);
+          row.appendChild(input);
+          row.appendChild(removeBtn);
+          rListEl.appendChild(row);
+        });
+      }
+
+      function drawRouletteWheel() {
+        const items = rouletteState.items.map(function (s, i) {
+          return (s && s.trim()) ? s.trim() : '후보 ' + (i + 1);
+        });
+        const rect = rCanvas.getBoundingClientRect();
+        const cssSize = Math.max(260, Math.round(rect.width || 340));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        if (rCanvas.width !== cssSize * dpr || rCanvas.height !== cssSize * dpr) {
+          rCanvas.width = cssSize * dpr;
+          rCanvas.height = cssSize * dpr;
+        }
+        rCtx.save();
+        rCtx.scale(dpr, dpr);
+        rCtx.clearRect(0, 0, cssSize, cssSize);
+
+        const cx = cssSize / 2;
+        const cy = cssSize / 2;
+        const radius = cssSize / 2 - 8;
+        const count = items.length;
+        const sliceAngle = (Math.PI * 2) / count;
+
+        // Outer ring
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, radius + 4, 0, Math.PI * 2);
+        rCtx.fillStyle = '#e2dfd7';
+        rCtx.fill();
+
+        for (let i = 0; i < count; i++) {
+          const start = rouletteState.angle + i * sliceAngle;
+          const end = start + sliceAngle;
+          rCtx.beginPath();
+          rCtx.moveTo(cx, cy);
+          rCtx.arc(cx, cy, radius, start, end);
+          rCtx.closePath();
+          rCtx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+          rCtx.fill();
+          rCtx.lineWidth = 2;
+          rCtx.strokeStyle = '#ffffff';
+          rCtx.stroke();
+
+          // Slice label
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          rCtx.rotate(start + sliceAngle / 2);
+          rCtx.textAlign = 'right';
+          rCtx.textBaseline = 'middle';
+          rCtx.fillStyle = '#ffffff';
+          const fontSize = count > 10 ? 12 : (count > 7 ? 13 : 15);
+          rCtx.font = '700 ' + fontSize + 'px "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          let label = items[i];
+          const maxTextW = radius * 0.62;
+          if (rCtx.measureText(label).width > maxTextW) {
+            while (label.length > 1 && rCtx.measureText(label + '…').width > maxTextW) {
+              label = label.slice(0, -1);
+            }
+            label += '…';
+          }
+          rCtx.fillText(label, radius - 14, 0);
+          rCtx.restore();
+        }
+
+        // Center hub cap
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, 20, 0, Math.PI * 2);
+        rCtx.fillStyle = '#ffffff';
+        rCtx.fill();
+        rCtx.lineWidth = 3;
+        rCtx.strokeStyle = '#18181b';
+        rCtx.stroke();
+
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, 6, 0, Math.PI * 2);
+        rCtx.fillStyle = '#ea580c';
+        rCtx.fill();
+
+        rCtx.restore();
+      }
+
+      function getSliceIndexAtPointer(angle, count) {
+        // Pointer is at top (-Math.PI / 2)
+        const sliceAngle = (Math.PI * 2) / count;
+        let rel = (-Math.PI / 2 - angle) % (Math.PI * 2);
+        if (rel < 0) rel += Math.PI * 2;
+        return Math.floor(rel / sliceAngle) % count;
+      }
+
+      function resetRouletteResult() {
+        if (rouletteState.animId) {
+          cancelAnimationFrame(rouletteState.animId);
+          rouletteState.animId = null;
+        }
+        rouletteState.spinning = false;
+        rouletteState.selectedItem = null;
+        rSpinBtn.disabled = false;
+        rSpinBtn.textContent = '룰렛 돌리기';
+        rResultBox.classList.remove('has-result');
+        rResultText.textContent = '버튼을 눌러 돌려주세요';
+        rResultSub.textContent = '후보 중 한 가지가 무작위로 선택됩니다.';
+        renderRouletteList();
+        drawRouletteWheel();
+      }
+
+      function spinRoulette() {
+        if (rouletteState.spinning) return;
+        const cleanItems = rouletteState.items
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+        if (cleanItems.length < 2) {
+          showRouletteError('후보를 2개 이상 입력해 주세요.');
+          return;
+        }
+        showRouletteError('');
+        rouletteState.items = cleanItems;
+        rouletteState.spinning = true;
+        rSpinBtn.disabled = true;
+        rSpinBtn.textContent = '돌아가는 중...';
+        rResultBox.classList.remove('has-result');
+        rResultText.textContent = '추첨 중...';
+        rResultSub.textContent = '원판이 멈출 때까지 잠시만 기다려 주세요.';
+        renderRouletteList();
+
+        const count = cleanItems.length;
+        const startAngle = rouletteState.angle;
+        const extraTurns = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+        const randomOffset = Math.random() * Math.PI * 2;
+        const targetAngle = startAngle + extraTurns + randomOffset;
+        const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 3400;
+        const startTime = performance.now();
+        let lastSliceIdx = getSliceIndexAtPointer(startAngle, count);
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / duration, 1);
+          // Quartic ease-out
+          const eased = 1 - Math.pow(1 - t, 4);
+          rouletteState.angle = startAngle + (targetAngle - startAngle) * eased;
+          drawRouletteWheel();
+
+          const currentSlice = getSliceIndexAtPointer(rouletteState.angle, count);
+          if (currentSlice !== lastSliceIdx && t < 0.98) {
+            lastSliceIdx = currentSlice;
+            playTick();
+          }
+
+          if (t < 1) {
+            rouletteState.animId = requestAnimationFrame(step);
+          } else {
+            rouletteState.animId = null;
+            rouletteState.spinning = false;
+            const winIdx = getSliceIndexAtPointer(rouletteState.angle, count);
+            const winner = cleanItems[winIdx];
+            rouletteState.selectedItem = winner;
+            rSpinBtn.disabled = false;
+            rSpinBtn.textContent = '다시 돌리기';
+            rResultBox.classList.add('has-result');
+            rResultText.textContent = winner;
+            rResultSub.textContent = count + '개 후보 중 선택된 결과입니다.';
+            renderRouletteList();
+            playWinChime();
+          }
+        }
+
+        rouletteState.animId = requestAnimationFrame(step);
+      }
+
+      rAddForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (rouletteState.spinning) return;
+        const raw = rInputEl.value.trim();
+        if (!raw) return;
+        const parts = raw.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+        if (parts.length === 0) return;
+
+        for (let i = 0; i < parts.length; i++) {
+          if (rouletteState.items.length >= 16) {
+            showRouletteError('후보는 최대 16개까지 추가할 수 있습니다.');
+            break;
+          }
+          rouletteState.items.push(parts[i].slice(0, 40));
+          showRouletteError('');
+        }
+        rInputEl.value = '';
+        renderRouletteList();
+        drawRouletteWheel();
+      });
+
+      document.querySelectorAll('[data-roulette-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (rouletteState.spinning) return;
+          const key = btn.getAttribute('data-roulette-preset');
+          rouletteState.items = ROULETTE_PRESETS[key].slice();
+          showRouletteError('');
+          resetRouletteResult();
+        });
+      });
+
+      rSpinBtn.addEventListener('click', spinRoulette);
+      rRetryBtn.addEventListener('click', resetRouletteResult);
+      rResetTopBtn.addEventListener('click', resetRouletteResult);
+
+      // =========================================================================
+      // GAME 2: LADDER GAME
+      // =========================================================================
+      const LADDER_PRESETS = {
+        picker: {
+          participants: ['김대리', '이과장', '박사원', '최팀장'],
+          outcomes: ['통과', '메뉴 고르기!', '통과', '통과']
+        },
+        lunch: {
+          participants: ['1팀', '2팀', '3팀', '4팀'],
+          outcomes: ['김치찌개', '초밥', '돈까스', '쌀국수']
+        },
+        coffee: {
+          participants: ['민수', '지영', '현우', '서연', '준호'],
+          outcomes: ['면제', '면제', '커피 쏘기!', '면제', '면제']
+        }
+      };
+
+      const ladderState = {
+        inSetup: true,
+        participants: LADDER_PRESETS.picker.participants.slice(),
+        outcomes: LADDER_PRESETS.picker.outcomes.slice(),
+        rows: 10,
+        rungs: [], // rungs[r][c] = true if horizontal rung between col c and c+1 at row r
+        activeCol: null,
+        animProgress: 1,
+        animId: null,
+        explored: {} // col -> endCol
+      };
+
+      const lSetupPanel = document.getElementById('ladder-setup-panel');
+      const lPlayPanel = document.getElementById('ladder-play-panel');
+      const lPListEl = document.getElementById('ladder-p-list');
+      const lOListEl = document.getElementById('ladder-o-list');
+      const lPCountEl = document.getElementById('ladder-p-count');
+      const lOCountEl = document.getElementById('ladder-o-count');
+      const lPairCountEl = document.getElementById('ladder-pair-count');
+      const lSyncStatusEl = document.getElementById('ladder-sync-status');
+      const lMatchCountBtn = document.getElementById('ladder-match-count-btn');
+      const lErrorEl = document.getElementById('ladder-error');
+      const lBoardEl = document.getElementById('ladder-board');
+      const lStartsRow = document.getElementById('ladder-starts-row');
+      const lEndsRow = document.getElementById('ladder-ends-row');
+      const lCanvas = document.getElementById('ladder-canvas');
+      const lCtx = lCanvas.getContext('2d');
+      const lResultBox = document.getElementById('ladder-result-box');
+      const lResultText = document.getElementById('ladder-result-text');
+      const lResultSub = document.getElementById('ladder-result-sub');
+      const lSummaryList = document.getElementById('ladder-summary-list');
+
+      function showLadderError(msg) {
+        if (!msg) {
+          lErrorEl.classList.add('hidden');
+          lErrorEl.textContent = '';
+        } else {
+          lErrorEl.classList.remove('hidden');
+          lErrorEl.textContent = msg;
+        }
+      }
+
+      function renderLadderSetup() {
+        const pLen = ladderState.participants.length;
+        const oLen = ladderState.outcomes.length;
+        lPCountEl.textContent = pLen;
+        lOCountEl.textContent = oLen;
+        lPairCountEl.textContent = pLen + '명 · ' + oLen + '개';
+
+        lPListEl.innerHTML = '';
+        ladderState.participants.forEach(function (val, idx) {
+          const row = document.createElement('div');
+          row.className = 'item-row';
+
+          const num = document.createElement('span');
+          num.className = 'item-index tabular-nums';
+          num.textContent = idx + 1;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'text-input';
+          input.value = val;
+          input.placeholder = '별명 ' + (idx + 1);
+          input.maxLength = 20;
+          input.setAttribute('aria-label', '참가자 ' + (idx + 1));
+          input.addEventListener('input', function () {
+            ladderState.participants[idx] = input.value;
+          });
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'btn-remove';
+          rm.textContent = '×';
+          rm.disabled = pLen <= 2;
+          rm.setAttribute('aria-label', '참가자 ' + (idx + 1) + ' 삭제');
+          rm.addEventListener('click', function () {
+            if (ladderState.participants.length <= 2) return;
+            ladderState.participants.splice(idx, 1);
+            showLadderError('');
+            renderLadderSetup();
+          });
+
+          row.appendChild(num);
+          row.appendChild(input);
+          row.appendChild(rm);
+          lPListEl.appendChild(row);
+        });
+
+        lOListEl.innerHTML = '';
+        ladderState.outcomes.forEach(function (val, idx) {
+          const row = document.createElement('div');
+          row.className = 'item-row';
+
+          const num = document.createElement('span');
+          num.className = 'item-index tabular-nums';
+          num.textContent = idx + 1;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'text-input';
+          input.value = val;
+          input.placeholder = '결과 ' + (idx + 1);
+          input.maxLength = 24;
+          input.setAttribute('aria-label', '결과 ' + (idx + 1));
+          input.addEventListener('input', function () {
+            ladderState.outcomes[idx] = input.value;
+          });
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'btn-remove';
+          rm.textContent = '×';
+          rm.disabled = oLen <= 2;
+          rm.setAttribute('aria-label', '결과 ' + (idx + 1) + ' 삭제');
+          rm.addEventListener('click', function () {
+            if (ladderState.outcomes.length <= 2) return;
+            ladderState.outcomes.splice(idx, 1);
+            showLadderError('');
+            renderLadderSetup();
+          });
+
+          row.appendChild(num);
+          row.appendChild(input);
+          row.appendChild(rm);
+          lOListEl.appendChild(row);
+        });
+
+        if (pLen === oLen) {
+          lSyncStatusEl.textContent = '참가자 ' + pLen + '명과 결과 ' + oLen + '개의 수가 일치합니다.';
+          lSyncStatusEl.className = 'ladder-status-text ok tabular-nums';
+          lMatchCountBtn.classList.add('hidden');
+        } else {
+          lSyncStatusEl.textContent = '참가자(' + pLen + '명)와 결과(' + oLen + '개)의 수를 똑같이 맞춰주세요.';
+          lSyncStatusEl.className = 'ladder-status-text mismatch tabular-nums';
+          lMatchCountBtn.classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('ladder-add-p').addEventListener('click', function () {
+        if (ladderState.participants.length >= 8) {
+          showLadderError('사다리 타기는 최대 8명까지 지원합니다.');
+          return;
+        }
+        ladderState.participants.push('참가자 ' + (ladderState.participants.length + 1));
+        showLadderError('');
+        renderLadderSetup();
+      });
+
+      document.getElementById('ladder-add-o').addEventListener('click', function () {
+        if (ladderState.outcomes.length >= 8) {
+          showLadderError('결과는 최대 8개까지 지원합니다.');
+          return;
+        }
+        ladderState.outcomes.push('통과');
+        showLadderError('');
+        renderLadderSetup();
+      });
+
+      lMatchCountBtn.addEventListener('click', function () {
+        while (ladderState.outcomes.length < ladderState.participants.length) {
+          ladderState.outcomes.push('통과');
+        }
+        while (ladderState.participants.length < ladderState.outcomes.length) {
+          ladderState.participants.push('참가자 ' + (ladderState.participants.length + 1));
+        }
+        showLadderError('');
+        renderLadderSetup();
+      });
+
+      document.querySelectorAll('[data-ladder-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const preset = LADDER_PRESETS[btn.getAttribute('data-ladder-preset')];
+          ladderState.participants = preset.participants.slice();
+          ladderState.outcomes = preset.outcomes.slice();
+          showLadderError('');
+          renderLadderSetup();
+        });
+      });
+
+      function generateLadderRungs(cols, rows) {
+        const rungs = [];
+        for (let r = 0; r < rows; r++) {
+          const rowArr = new Array(Math.max(0, cols - 1)).fill(false);
+          let c = 0;
+          while (c < cols - 1) {
+            if (Math.random() < 0.45) {
+              rowArr[c] = true;
+              c += 2; // prevent adjacent horizontal rungs at same row
+            } else {
+              c += 1;
+            }
+          }
+          rungs.push(rowArr);
+        }
+        // Guarantee at least one rung per adjacent pair across the ladder for fun mixing
+        for (let c = 0; c < cols - 1; c++) {
+          const hasAny = rungs.some(function (rowArr) { return rowArr[c]; });
+          if (!hasAny) {
+            const candidateRows = [];
+            for (let r = 0; r < rows; r++) {
+              const leftBusy = c > 0 && rungs[r][c - 1];
+              const rightBusy = c + 1 < cols - 1 && rungs[r][c + 1];
+              if (!leftBusy && !rightBusy) candidateRows.push(r);
+            }
+            if (candidateRows.length > 0) {
+              const pick = candidateRows[Math.floor(Math.random() * candidateRows.length)];
+              rungs[pick][c] = true;
+            }
+          }
+        }
+        return rungs;
+      }
+
+      function traceLadderPath(startCol) {
+        const rows = ladderState.rows;
+        const cols = ladderState.participants.length;
+        const points = [{ col: startCol, row: -0.5 }]; // top edge
+        let col = startCol;
+
+        for (let r = 0; r < rows; r++) {
+          points.push({ col: col, row: r });
+          if (col > 0 && ladderState.rungs[r][col - 1]) {
+            col = col - 1;
+            points.push({ col: col, row: r });
+          } else if (col < cols - 1 && ladderState.rungs[r][col]) {
+            col = col + 1;
+            points.push({ col: col, row: r });
+          }
+        }
+        points.push({ col: col, row: rows - 0.5 }); // bottom edge
+        return { endCol: col, points: points };
+      }
+
+      function startLadderPlay() {
+        const pClean = ladderState.participants.map(function (s, i) {
+          return s.trim() || ('참가자 ' + (i + 1));
+        });
+        const oClean = ladderState.outcomes.map(function (s, i) {
+          return s.trim() || ('결과 ' + (i + 1));
+        });
+
+        if (pClean.length !== oClean.length) {
+          showLadderError('참가자 별명 수(' + pClean.length + '명)와 결과 수(' + oClean.length + '개)를 같게 맞춰주세요.');
+          return;
+        }
+        if (pClean.length < 2) {
+          showLadderError('최소 2명 이상 입력해 주세요.');
+          return;
+        }
+        showLadderError('');
+        ladderState.participants = pClean;
+        ladderState.outcomes = oClean;
+        ladderState.inSetup = false;
+        ladderState.rows = 10;
+        ladderState.rungs = generateLadderRungs(pClean.length, ladderState.rows);
+        ladderState.activeCol = null;
+        ladderState.animProgress = 1;
+        ladderState.explored = {};
+        if (ladderState.animId) {
+          cancelAnimationFrame(ladderState.animId);
+          ladderState.animId = null;
+        }
+
+        lSetupPanel.classList.add('hidden');
+        lPlayPanel.classList.remove('hidden');
+
+        lResultBox.classList.remove('has-result');
+        lResultText.textContent = '참가자 별명을 눌러주세요';
+        lResultSub.textContent = '가로선을 따라 내려간 도착 결과를 보여줍니다.';
+
+        renderLadderPlayDOM();
+        requestAnimationFrame(renderLadderCanvas);
+      }
+
+      function renderLadderPlayDOM() {
+        const cols = ladderState.participants.length;
+        // Keep 360px comfortable: up to 5 cols fit cleanly in 324px; for 6~8 cols set min-width so buttons stay tappable
+        const minBoardW = cols > 5 ? cols * 64 : 0;
+        lBoardEl.style.minWidth = minBoardW ? (minBoardW + 'px') : '100%';
+
+        lStartsRow.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+        lEndsRow.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+
+        lStartsRow.innerHTML = '';
+        ladderState.participants.forEach(function (name, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ladder-start-btn';
+          if (ladderState.activeCol === idx) btn.classList.add('active');
+          if (Object.prototype.hasOwnProperty.call(ladderState.explored, idx)) btn.classList.add('done');
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'name';
+          nameSpan.textContent = name;
+
+          const subSpan = document.createElement('span');
+          subSpan.className = 'sub';
+          subSpan.textContent = Object.prototype.hasOwnProperty.call(ladderState.explored, idx) ? '확인됨' : '누르기';
+
+          btn.appendChild(nameSpan);
+          btn.appendChild(subSpan);
+          btn.addEventListener('click', function () {
+            selectLadderStart(idx);
+          });
+          lStartsRow.appendChild(btn);
+        });
+
+        // Build reverse map endCol -> participant index (only for explored ones)
+        const endToStart = {};
+        Object.keys(ladderState.explored).forEach(function (sIdx) {
+          endToStart[ladderState.explored[sIdx]] = Number(sIdx);
+        });
+
+        const activeEndCol = (ladderState.activeCol !== null && ladderState.animProgress >= 1)
+          ? traceLadderPath(ladderState.activeCol).endCol
+          : null;
+
+        lEndsRow.innerHTML = '';
+        ladderState.outcomes.forEach(function (res, idx) {
+          const cell = document.createElement('div');
+          cell.className = 'ladder-end-cell';
+          if (activeEndCol === idx) cell.classList.add('highlighted');
+
+          const resSpan = document.createElement('span');
+          resSpan.className = 'res';
+          resSpan.textContent = res;
+          cell.appendChild(resSpan);
+
+          if (Object.prototype.hasOwnProperty.call(endToStart, idx)) {
+            const whoSpan = document.createElement('span');
+            whoSpan.className = 'who';
+            whoSpan.textContent = ladderState.participants[endToStart[idx]];
+            cell.appendChild(whoSpan);
+          }
+
+          lEndsRow.appendChild(cell);
+        });
+
+        // Summary list of explored results
+        const exploredKeys = Object.keys(ladderState.explored).map(Number).sort(function (a, b) { return a - b; });
+        if (exploredKeys.length === 0) {
+          lSummaryList.classList.add('hidden');
+          lSummaryList.innerHTML = '';
+        } else {
+          lSummaryList.classList.remove('hidden');
+          lSummaryList.innerHTML = '';
+          exploredKeys.forEach(function (sIdx) {
+            const eIdx = ladderState.explored[sIdx];
+            const item = document.createElement('div');
+            item.className = 'ladder-summary-item';
+            if (ladderState.activeCol === sIdx && ladderState.animProgress >= 1) {
+              item.classList.add('current');
+            }
+            item.innerHTML = '<span>' + escapeHtml(ladderState.participants[sIdx]) + '</span><strong>' + escapeHtml(ladderState.outcomes[eIdx]) + '</strong>';
+            lSummaryList.appendChild(item);
+          });
+        }
+      }
+
+      function selectLadderStart(colIdx) {
+        if (ladderState.animId) {
+          cancelAnimationFrame(ladderState.animId);
+          ladderState.animId = null;
+        }
+        ladderState.activeCol = colIdx;
+        ladderState.animProgress = 0;
+        const trace = traceLadderPath(colIdx);
+
+        lResultBox.classList.remove('has-result');
+        lResultText.textContent = ladderState.participants[colIdx] + ' 이동 중...';
+        lResultSub.textContent = '가로선을 따라 내려가고 있습니다.';
+        renderLadderPlayDOM();
+
+        const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 950;
+        const startTime = performance.now();
+
+        function step(now) {
+          const t = Math.min((now - startTime) / duration, 1);
+          ladderState.animProgress = t;
+          renderLadderCanvas();
+
+          if (t < 1) {
+            ladderState.animId = requestAnimationFrame(step);
+          } else {
+            ladderState.animId = null;
+            ladderState.animProgress = 1;
+            ladderState.explored[colIdx] = trace.endCol;
+            lResultBox.classList.add('has-result');
+            lResultText.textContent = ladderState.participants[colIdx] + ' → ' + ladderState.outcomes[trace.endCol];
+            lResultSub.textContent = '다른 참가자 별명을 눌러 결과도 확인해 보세요.';
+            renderLadderPlayDOM();
+            renderLadderCanvas();
+            playWinChime();
+          }
+        }
+
+        ladderState.animId = requestAnimationFrame(step);
+      }
+
+      function renderLadderCanvas() {
+        const cols = ladderState.participants.length;
+        const rows = ladderState.rows;
+        const rect = lCanvas.getBoundingClientRect();
+        const cssW = Math.max(260, Math.round(rect.width || 340));
+        const cssH = Math.max(220, Math.round(rect.height || 270));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        if (lCanvas.width !== cssW * dpr || lCanvas.height !== cssH * dpr) {
+          lCanvas.width = cssW * dpr;
+          lCanvas.height = cssH * dpr;
+        }
+
+        lCtx.save();
+        lCtx.scale(dpr, dpr);
+        lCtx.clearRect(0, 0, cssW, cssH);
+
+        // Column center X matches CSS Grid `repeat(cols, 1fr)` with 4px gap
+        const gap = 4;
+        const colW = (cssW - gap * (cols - 1)) / cols;
+        function colX(c) {
+          return c * (colW + gap) + colW / 2;
+        }
+        const padY = 14;
+        const rowStep = (cssH - padY * 2) / (rows - 1);
+        function rowY(r) {
+          return padY + r * rowStep;
+        }
+
+        // Base vertical rails
+        lCtx.lineCap = 'round';
+        lCtx.lineJoin = 'round';
+        lCtx.strokeStyle = '#cbd5e1';
+        lCtx.lineWidth = 4;
+
+        for (let c = 0; c < cols; c++) {
+          const x = colX(c);
+          lCtx.beginPath();
+          lCtx.moveTo(x, 0);
+          lCtx.lineTo(x, cssH);
+          lCtx.stroke();
+        }
+
+        // Horizontal rungs
+        for (let r = 0; r < rows; r++) {
+          const y = rowY(r);
+          for (let c = 0; c < cols - 1; c++) {
+            if (ladderState.rungs[r][c]) {
+              lCtx.beginPath();
+              lCtx.moveTo(colX(c), y);
+              lCtx.lineTo(colX(c + 1), y);
+              lCtx.stroke();
+            }
+          }
+        }
+
+        // Subtle lines for previously explored participants
+        Object.keys(ladderState.explored).forEach(function (k) {
+          const sIdx = Number(k);
+          if (sIdx === ladderState.activeCol) return;
+          const pts = traceLadderPath(sIdx).points;
+          lCtx.beginPath();
+          pts.forEach(function (pt, idx) {
+            const x = colX(pt.col);
+            const y = pt.row < 0 ? 0 : (pt.row > rows - 1 ? cssH : rowY(pt.row));
+            if (idx === 0) lCtx.moveTo(x, y);
+            else lCtx.lineTo(x, y);
+          });
+          lCtx.strokeStyle = 'rgba(15, 118, 110, 0.25)';
+          lCtx.lineWidth = 4;
+          lCtx.stroke();
+        });
+
+        // Active animated path
+        if (ladderState.activeCol !== null) {
+          const pts = traceLadderPath(ladderState.activeCol).points.map(function (pt) {
+            return {
+              x: colX(pt.col),
+              y: pt.row < 0 ? 0 : (pt.row > rows - 1 ? cssH : rowY(pt.row))
+            };
+          });
+
+          // Total length
+          let totalLen = 0;
+          const segLens = [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const dx = pts[i + 1].x - pts[i].x;
+            const dy = pts[i + 1].y - pts[i].y;
+            const d = Math.hypot(dx, dy);
+            segLens.push(d);
+            totalLen += d;
+          }
+
+          const targetLen = totalLen * ladderState.animProgress;
+          let acc = 0;
+          let markerX = pts[0].x;
+          let markerY = pts[0].y;
+
+          lCtx.beginPath();
+          lCtx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 0; i < segLens.length; i++) {
+            const seg = segLens[i];
+            if (acc + seg <= targetLen) {
+              lCtx.lineTo(pts[i + 1].x, pts[i + 1].y);
+              acc += seg;
+              markerX = pts[i + 1].x;
+              markerY = pts[i + 1].y;
+            } else {
+              const rem = Math.max(0, targetLen - acc);
+              const ratio = seg > 0 ? rem / seg : 0;
+              markerX = pts[i].x + (pts[i + 1].x - pts[i].x) * ratio;
+              markerY = pts[i].y + (pts[i + 1].y - pts[i].y) * ratio;
+              lCtx.lineTo(markerX, markerY);
+              break;
+            }
+          }
+
+          lCtx.strokeStyle = '#ea580c';
+          lCtx.lineWidth = 5.5;
+          lCtx.stroke();
+
+          // Moving dot
+          lCtx.beginPath();
+          lCtx.arc(markerX, markerY, 7, 0, Math.PI * 2);
+          lCtx.fillStyle = '#ea580c';
+          lCtx.fill();
+          lCtx.lineWidth = 2.5;
+          lCtx.strokeStyle = '#ffffff';
+          lCtx.stroke();
+        }
+
+        lCtx.restore();
+      }
+
+      function resetLadderToPlay() {
+        if (ladderState.inSetup) {
+          startLadderPlay();
+        } else {
+          startLadderPlay();
+        }
+      }
+
+      document.getElementById('ladder-start-btn').addEventListener('click', startLadderPlay);
+      document.getElementById('ladder-retry-btn').addEventListener('click', resetLadderToPlay);
+      document.getElementById('ladder-reset-top').addEventListener('click', function () {
+        if (ladderState.inSetup) {
+          showLadderError('');
+          renderLadderSetup();
+        } else {
+          startLadderPlay();
+        }
+      });
+
+      document.getElementById('ladder-edit-btn').addEventListener('click', function () {
+        if (ladderState.animId) {
+          cancelAnimationFrame(ladderState.animId);
+          ladderState.animId = null;
+        }
+        ladderState.inSetup = true;
+        lPlayPanel.classList.add('hidden');
+        lSetupPanel.classList.remove('hidden');
+        renderLadderSetup();
+      });
+
+      document.getElementById('ladder-show-all-btn').addEventListener('click', function () {
+        for (let c = 0; c < ladderState.participants.length; c++) {
+          ladderState.explored[c] = traceLadderPath(c).endCol;
+        }
+        ladderState.activeCol = null;
+        ladderState.animProgress = 1;
+        lResultBox.classList.add('has-result');
+        lResultText.textContent = '전체 결과가 공개되었습니다';
+        lResultSub.textContent = '아래 목록에서 모든 참가자의 도착 결과를 확인할 수 있습니다.';
+        renderLadderPlayDOM();
+        renderLadderCanvas();
+        playWinChime();
+      });
+
+      // =========================================================================
+      // GAME 3: CARD DRAW (제비뽑기)
+      // =========================================================================
+      const DRAW_PRESETS = {
+        picker: ['메뉴 고르기 당첨!', '통과', '통과', '통과'],
+        coffee: ['커피 쏘기!', '면제', '면제', '면제', '면제'],
+        lunch: ['김치찌개', '돈까스', '초밥', '쌀국수']
+      };
+
+      const drawState = {
+        outcomes: DRAW_PRESETS.picker.slice(),
+        cards: [], // { id, text, revealed }
+        latestCardId: null,
+        history: [] // [{ num, text }]
+      };
+
+      const dListEl = document.getElementById('draw-list');
+      const dCountEl = document.getElementById('draw-count');
+      const dAddForm = document.getElementById('draw-add-form');
+      const dInputEl = document.getElementById('draw-input');
+      const dErrorEl = document.getElementById('draw-error');
+      const dCardsGrid = document.getElementById('draw-cards-grid');
+      const dRemainingText = document.getElementById('draw-remaining-text');
+      const dResultBox = document.getElementById('draw-result-box');
+      const dResultText = document.getElementById('draw-result-text');
+      const dResultSub = document.getElementById('draw-result-sub');
+      const dHistoryEl = document.getElementById('draw-history');
+
+      function showDrawError(msg) {
+        if (!msg) {
+          dErrorEl.classList.add('hidden');
+          dErrorEl.textContent = '';
+        } else {
+          dErrorEl.classList.remove('hidden');
+          dErrorEl.textContent = msg;
+        }
+      }
+
+      function renderDrawEditor() {
+        dCountEl.textContent = drawState.outcomes.length + '장';
+        dListEl.innerHTML = '';
+        drawState.outcomes.forEach(function (item, idx) {
+          const row = document.createElement('div');
+          row.className = 'item-row';
+
+          const num = document.createElement('span');
+          num.className = 'item-index tabular-nums';
+          num.textContent = idx + 1;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'text-input';
+          input.value = item;
+          input.maxLength = 40;
+          input.setAttribute('aria-label', (idx + 1) + '번 제비 결과');
+          input.addEventListener('input', function () {
+            drawState.outcomes[idx] = input.value;
+          });
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'btn-remove';
+          rm.textContent = '×';
+          rm.disabled = drawState.outcomes.length <= 2;
+          rm.setAttribute('aria-label', item + ' 삭제');
+          rm.addEventListener('click', function () {
+            if (drawState.outcomes.length <= 2) return;
+            drawState.outcomes.splice(idx, 1);
+            showDrawError('');
+            renderDrawEditor();
+          });
+
+          row.appendChild(num);
+          row.appendChild(input);
+          row.appendChild(rm);
+          dListEl.appendChild(row);
+        });
+      }
+
+      function buildDrawCardsDOM() {
+        dCardsGrid.innerHTML = '';
+        drawState.cards.forEach(function (card) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'flip-card';
+          btn.dataset.cardId = String(card.id);
+          btn.setAttribute('aria-label', card.num + '번 뒤집힌 카드 선택하기');
+
+          const inner = document.createElement('span');
+          inner.className = 'flip-card-inner';
+
+          const back = document.createElement('span');
+          back.className = 'flip-card-face flip-card-back';
+          back.innerHTML =
+            '<span class="flip-card-pattern tabular-nums">' + card.num + '</span>' +
+            '<span class="flip-card-back-label">눌러서 확인</span>';
+
+          const front = document.createElement('span');
+          front.className = 'flip-card-face flip-card-front';
+          front.innerHTML =
+            '<span class="flip-card-num tabular-nums">' + card.num + '번 카드</span>' +
+            '<span class="flip-card-result">' + escapeHtml(card.text) + '</span>' +
+            '<span class="flip-card-picked-note">이미 뽑힘</span>';
+
+          inner.appendChild(back);
+          inner.appendChild(front);
+          btn.appendChild(inner);
+
+          btn.addEventListener('click', function () {
+            if (card.revealed) return;
+            card.revealed = true;
+            drawState.latestCardId = card.id;
+            drawState.history.push({ num: card.num, text: card.text });
+
+            dResultBox.classList.add('has-result');
+            dResultText.textContent = card.num + '번 카드: ' + card.text;
+            const left = drawState.cards.filter(function (c) { return !c.revealed; }).length;
+            dResultSub.textContent = left > 0
+              ? '남은 카드 ' + left + '장 중 다음 카드를 골라주세요.'
+              : '모든 카드가 공개되었습니다. 다시 하기를 눌러 새로 섞을 수 있습니다.';
+
+            playCardFlip();
+            syncDrawCardsState();
+          });
+
+          dCardsGrid.appendChild(btn);
+        });
+      }
+
+      function syncDrawCardsState() {
+        const total = drawState.cards.length;
+        const remaining = drawState.cards.filter(function (c) { return !c.revealed; }).length;
+        dRemainingText.textContent = '남은 카드 ' + remaining + ' / ' + total + '장';
+
+        const buttons = dCardsGrid.querySelectorAll('.flip-card');
+        buttons.forEach(function (btn, idx) {
+          const card = drawState.cards[idx];
+          if (!card) return;
+          const isLatest = drawState.latestCardId === card.id;
+          btn.classList.toggle('revealed', card.revealed);
+          btn.classList.toggle('latest', isLatest);
+          btn.disabled = card.revealed;
+          if (card.revealed) {
+            btn.setAttribute('aria-disabled', 'true');
+            btn.setAttribute('aria-label', card.num + '번 카드: ' + card.text + ' (이미 뽑음)');
+            const note = btn.querySelector('.flip-card-picked-note');
+            if (note) note.textContent = isLatest ? '방금 뽑음' : '이미 뽑힘';
+          } else {
+            btn.removeAttribute('aria-disabled');
+            btn.setAttribute('aria-label', card.num + '번 뒤집힌 카드 선택하기');
+          }
+        });
+
+        if (drawState.history.length === 0) {
+          dHistoryEl.classList.add('hidden');
+          dHistoryEl.innerHTML = '';
+        } else {
+          dHistoryEl.classList.remove('hidden');
+          dHistoryEl.innerHTML = '';
+          drawState.history.forEach(function (h, idx) {
+            const el = document.createElement('span');
+            el.className = 'draw-history-item tabular-nums';
+            el.textContent = (idx + 1) + '번째(' + h.num + '번): ' + h.text;
+            dHistoryEl.appendChild(el);
+          });
+        }
+      }
+
+      function shuffleAndDealCards() {
+        const clean = drawState.outcomes.map(function (s, i) {
+          return s.trim() || ('결과 ' + (i + 1));
+        });
+        if (clean.length < 2) {
+          showDrawError('제비 결과는 최소 2장 이상 필요합니다.');
+          return;
+        }
+        showDrawError('');
+        drawState.outcomes = clean;
+        const shuffled = shuffleArray(clean);
+        drawState.cards = shuffled.map(function (txt, idx) {
+          return { id: idx, num: idx + 1, text: txt, revealed: false };
+        });
+        drawState.latestCardId = null;
+        drawState.history = [];
+
+        dResultBox.classList.remove('has-result');
+        dResultText.textContent = '카드를 한 장 눌러 공개하세요';
+        dResultSub.textContent = '총 ' + clean.length + '장의 카드가 무작위로 섞였습니다.';
+
+        renderDrawEditor();
+        buildDrawCardsDOM();
+        syncDrawCardsState();
+      }
+
+      dAddForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const raw = dInputEl.value.trim();
+        if (!raw) return;
+        const parts = raw.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+        if (parts.length === 0) return;
+
+        for (let i = 0; i < parts.length; i++) {
+          if (drawState.outcomes.length >= 16) {
+            showDrawError('제비 카드는 최대 16장까지 만들 수 있습니다.');
+            break;
+          }
+          drawState.outcomes.push(parts[i].slice(0, 40));
+          showDrawError('');
+        }
+        dInputEl.value = '';
+        renderDrawEditor();
+      });
+
+      document.querySelectorAll('[data-draw-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-draw-preset');
+          drawState.outcomes = DRAW_PRESETS[key].slice();
+          showDrawError('');
+          shuffleAndDealCards();
+        });
+      });
+
+      document.getElementById('draw-apply-shuffle-btn').addEventListener('click', shuffleAndDealCards);
+      document.getElementById('draw-retry-btn').addEventListener('click', shuffleAndDealCards);
+      document.getElementById('draw-reset-top').addEventListener('click', shuffleAndDealCards);
+
+      // ---------- Responsive Canvas Redraw on Resize ----------
+      window.addEventListener('resize', function () {
+        if (views.roulette.classList.contains('active')) {
+          drawRouletteWheel();
+        }
+        if (views.ladder.classList.contains('active') && !ladderState.inSetup) {
+          renderLadderCanvas();
+        }
+      });
+
+      // ---------- Initial Hydration ----------
+      renderRouletteList();
+      drawRouletteWheel();
+      renderLadderSetup();
+      shuffleAndDealCards();
+    })();
+  </script>
+</body>
+</html>
